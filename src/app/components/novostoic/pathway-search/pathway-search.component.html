@@ -149,9 +149,9 @@
                                                 type="number"
                                                 class="w-[48px]"
                                                 placeholder="0.0"
-                                                [step]="request.pathwayParameterSettings.coReactant.amount.step"
-                                                [min]="request.pathwayParameterSettings.coReactant.amount.min"
-                                                [max]="request.pathwayParameterSettings.coReactant.amount.max"
+                                                [step]="request.pathwayParameterSettings.coProduct.amount.step"
+                                                [min]="request.pathwayParameterSettings.coProduct.amount.min"
+                                                [max]="request.pathwayParameterSettings.coProduct.amount.max"
                                                 (keydown)="onNumberInputKeyDown($event)"
                                                 formControlName="amount"
                                             />
@@ -220,9 +220,9 @@
                                                 type="number"
                                                 class="w-[48px]"
                                                 placeholder="0.0"
-                                                [step]="request.pathwayParameterSettings.coReactant.amount.step"
-                                                [min]="request.pathwayParameterSettings.coReactant.amount.min"
-                                                [max]="request.pathwayParameterSettings.coReactant.amount.max"
+                                                [step]="request.pathwayParameterSettings.coProduct.amount.step"
+                                                [min]="request.pathwayParameterSettings.coProduct.amount.min"
+                                                [max]="request.pathwayParameterSettings.coProduct.amount.max"
                                                 (keydown)="onNumberInputKeyDown($event)"
                                                 formControlName="amount"
                                             />
@@ -369,7 +369,6 @@
                                         [step]="request.pathwayParameterSettings.maxSteps.step"
                                         [min]="request.pathwayParameterSettings.maxSteps.min"
                                         [max]="request.pathwayParameterSettings.maxSteps.max"
-                                        [ngModel]="request.form.controls['maxSteps'].value"
                                         (keydown)="onNumberInputKeyDown($event)"
                                     />
                                     <p-slider
@@ -378,8 +377,11 @@
                                         [step]="request.pathwayParameterSettings.maxSteps.step"
                                         [min]="request.pathwayParameterSettings.maxSteps.min"
                                         [max]="request.pathwayParameterSettings.maxSteps.max"
-                                        [ngModel]="request.form.controls['maxSteps'].value"
                                     ></p-slider>
+                                    <small
+                                        *ngIf="request.form.controls['maxSteps'].invalid && request.form.controls['maxSteps'].dirty"
+                                        class="block mt-1 p-error"
+                                    >Must be a whole number from {{ request.pathwayParameterSettings.maxSteps.min }} to {{ request.pathwayParameterSettings.maxSteps.max }}.</small>
                                     <span
                                         class="flex items-center justify-between my-2"
                                     >
@@ -408,7 +410,6 @@
                                         [max]="request.pathwayParameterSettings.maxPathways.max"
                                         (keydown)="onNumberInputKeyDown($event)"
                                         formControlName="maxPathways"
-                                        [ngModel]="request.form.controls['maxPathways'].value"
                                     />
                                     <p-slider
                                         class="w-full"
@@ -416,8 +417,11 @@
                                         [step]="request.pathwayParameterSettings.maxPathways.step"
                                         [min]="request.pathwayParameterSettings.maxPathways.min"
                                         [max]="request.pathwayParameterSettings.maxPathways.max"
-                                        [ngModel]="request.form.controls['maxPathways'].value"
                                     ></p-slider>
+                                    <small
+                                        *ngIf="request.form.controls['maxPathways'].invalid && request.form.controls['maxPathways'].dirty"
+                                        class="block mt-1 p-error"
+                                    >Must be a whole number from {{ request.pathwayParameterSettings.maxPathways.min }} to {{ request.pathwayParameterSettings.maxPathways.max }}.</small>
                                     <span
                                         class="flex items-center justify-between my-2"
                                     >
@@ -466,7 +470,6 @@
                                         [max]="request.pathwayParameterSettings.numEnzymeCandidates.max"
                                         (keydown)="onNumberInputKeyDown($event)"
                                         formControlName="numEnzymeCandidates"
-                                        [ngModel]="request.form.controls['numEnzymeCandidates'].value"
                                     />
                                     <div>
                                         <p-slider
@@ -474,16 +477,19 @@
                                             [step]="request.pathwayParameterSettings.numEnzymeCandidates.step"
                                             [min]="request.pathwayParameterSettings.numEnzymeCandidates.min"
                                             [max]="request.pathwayParameterSettings.numEnzymeCandidates.max"
-                                            [ngModel]="request.form.controls['numEnzymeCandidates'].value"
                                         ></p-slider>
+                                        <small
+                                            *ngIf="request.form.controls['numEnzymeCandidates'].invalid && request.form.controls['numEnzymeCandidates'].dirty"
+                                            class="block mt-1 p-error"
+                                        >Must be a whole number from {{ request.pathwayParameterSettings.numEnzymeCandidates.min }} to {{ request.pathwayParameterSettings.numEnzymeCandidates.max }}.</small>
                                         <span
                                             class="flex items-center justify-between my-2"
                                         >
                                             <span class="text-sm"
-                                                >0</span
+                                                >{{ request.pathwayParameterSettings.numEnzymeCandidates.min }}</span
                                             >
                                             <span class="text-sm"
-                                                >10</span
+                                                >{{ request.pathwayParameterSettings.numEnzymeCandidates.max }}</span
                                             >
                                         </span>
                                     </div>

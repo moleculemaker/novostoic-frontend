@@ -11,8 +11,8 @@ interface ReactionFormControl {
 
 export class ThermodynamicalFeasibilityRequest {
   form = new FormGroup({
-    ph: new FormControl(7, [Validators.required]),
-    ionicStrength: new FormControl(0.1, [Validators.required]),
+    ph: new FormControl(7, [Validators.required, Validators.min(0), Validators.max(14)]),
+    ionicStrength: new FormControl(0.1, [Validators.required, Validators.min(0), Validators.max(0.5)]),
     reactions: new FormArray([
       this.createReactionKeggIDFormControl()
     ]),
@@ -38,14 +38,18 @@ export class ThermodynamicalFeasibilityRequest {
     });
 
     formGroup.controls["containNovelMolecule"]?.valueChanges.subscribe((value) => {
-      if (value) {
-        this.addNovelMolecule(formGroup);
-      } else {
-        formGroup.controls["novelMolecules"]?.controls.forEach((_, i) => {
-          this.removeNovelMolecule(formGroup, i);
-        });
+      const novelMolecules = formGroup.controls["novelMolecules"];
+      if (!novelMolecules) {
+        return;
       }
-      formGroup.controls["novelMolecules"]?.controls.forEach((control) => {
+      if (value) {
+        if (novelMolecules.length === 0) {
+          this.addNovelMolecule(formGroup);
+        }
+      } else {
+        novelMolecules.clear();
+      }
+      novelMolecules.controls.forEach((control) => {
         control.updateValueAndValidity();
       });
     });
@@ -99,12 +103,18 @@ export class ThermodynamicalFeasibilityRequest {
   }
 
   isExampleUsed() {
-    return this.form.controls["reactions"].value.length === 1
-      && this.form.controls["reactions"].value[0].reactionKeggId === "C01745 + C00004 <=> N00001 + C00003 + C00001"
-      && this.form.controls["reactions"].value[0].novelMolecules?.length === 1
-      && this.form.controls["reactions"].value[0].novelMolecules?.[0].value === "InChI=1S/C14H12O/c15-14-8-4-7-13(11-14)10-9-12-5-2-1-3-6-12/h1-11,15H/b10-9+"
-      && Number(this.form.controls["ph"].value) === 7
-      && Number(this.form.controls["ionicStrength"].value) === 0.1;
+    const reactions = this.form.controls["reactions"].value;
+    const ph = this.form.controls["ph"].value;
+    const ionicStrength = this.form.controls["ionicStrength"].value;
+    return this.form.controls["reactionInputType"].value === "keggId"
+      && reactions.length === 1
+      && reactions[0].type === "keggId"
+      && reactions[0].containNovelMolecule === true
+      && reactions[0].reactionKeggId === "C01745 + C00004 <=> N00001 + C00003 + C00001"
+      && reactions[0].novelMolecules?.length === 1
+      && reactions[0].novelMolecules?.[0]?.value === "InChI=1S/C14H12O/c15-14-8-4-7-13(11-14)10-9-12-5-2-1-3-6-12/h1-11,15H/b10-9+"
+      && ph !== null && ph !== undefined && `${ph}`.trim() !== "" && Number(ph) === 7
+      && ionicStrength !== null && ionicStrength !== undefined && `${ionicStrength}`.trim() !== "" && Number(ionicStrength) === 0.1;
   }
 
   addReaction() {
@@ -167,13 +177,12 @@ export class ThermodynamicalFeasibilityRequest {
   }
 
   removeNovelMolecule(subform: FormGroup<ReactionFormControl>, idx: number) {
-    subform.controls["novelMolecules"]?.controls.forEach((group) => {
-      group.controls['value'].clearValidators();
-      group.controls['alias'].clearValidators();
-    });
-
-    subform.controls['novelMolecules']!.removeAt(idx);
-    if (!subform.controls['novelMolecules']!.length) {
+    const novelMolecules = subform.controls['novelMolecules'];
+    if (!novelMolecules) {
+      return;
+    }
+    novelMolecules.removeAt(idx);
+    if (!novelMolecules.length) {
       this.addNovelMolecule(subform);
     }
   }
@@ -183,7 +192,10 @@ export class ThermodynamicalFeasibilityRequest {
   }
 
   private parseNumericControlValue(rawValue: unknown, fallback: number): number {
-    if (rawValue === null || rawValue === undefined || rawValue === "") {
+    if (typeof rawValue === "boolean" || rawValue === null || rawValue === undefined) {
+      return fallback;
+    }
+    if (typeof rawValue === "string" && rawValue.trim() === "") {
       return fallback;
     }
     const parsed = Number(rawValue);
@@ -193,20 +205,32 @@ export class ThermodynamicalFeasibilityRequest {
   toRequestBody() {
     const jobInfo = {
       ph: this.parseNumericControlValue(this.form.controls["ph"].value, 7),
-      ionic_strength: this.parseNumericControlValue(this.form.controls["ionicStrength"].value, 0.3),
+      ionic_strength: this.parseNumericControlValue(this.form.controls["ionicStrength"].value, 0.1),
       reactions: this.form.controls["reactions"].value.map((reaction) => {
-        let payload: any = {
-          type: reaction.type,
-          smiles: reaction.reactionSmiles,
-          reaction_keggid: reaction.reactionKeggId,
-          add_info: {},
+        if (reaction.type === "smiles") {
+          return {
+            type: "smiles",
+            smiles: reaction.reactionSmiles,
+          };
         }
 
+        const payload: {
+          type: string | null | undefined;
+          reaction_keggid: string | null | undefined;
+          add_info?: Record<string, string>;
+        } = {
+          type: reaction.type,
+          reaction_keggid: reaction.reactionKeggId,
+        };
+
         if (reaction.containNovelMolecule) {
-          payload['add_info'] = {};
-          reaction.novelMolecules?.forEach((group, i) => {
-            payload["add_info"][group.alias] = group.value;
+          const addInfo: Record<string, string> = {};
+          reaction.novelMolecules?.forEach((group) => {
+            if (group.alias && group.value) {
+              addInfo[group.alias] = group.value;
+            }
           });
+          payload.add_info = addInfo;
         }
 
         return payload;

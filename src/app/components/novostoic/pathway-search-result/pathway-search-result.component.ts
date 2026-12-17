@@ -23,11 +23,11 @@ export class PathwaySearchResultComponent extends JobResult {
   noResults$ = new BehaviorSubject(false);
 
   response$ = this.jobResultResponse$.pipe(
-    tap((response) => this.noResults$.next(Object.is(response, null))),
-    map((response) => response as PathwaySearchResponse),
+    tap((response) => this.noResults$.next(!response || !response.pathways?.length)),
+    map((response) => response as PathwaySearchResponse | null),
     map((response) => ({
-      ...response,
-      pathways: response.pathways.map((pathway) => {
+      ...(response ?? ({} as PathwaySearchResponse)),
+      pathways: (response?.pathways ?? []).map((pathway) => {
         return {
           id: Math.random().toString(36).substring(7),
           reactions: pathway.map((reaction) => ({
@@ -49,7 +49,6 @@ export class PathwaySearchResultComponent extends JobResult {
       })
     })),
     shareReplay(1),
-    tap((data) => console.log('response', data))
   );
 
   visible: boolean = false;
