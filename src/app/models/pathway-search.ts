@@ -15,14 +15,14 @@ export class PathwaySearchRequest {
   coProducts: Array<Loadable<ChemicalAutoCompleteResponse>> = [];
   pathwayParameterSettings = {
     maxSteps: {
-      min: 0,
+      min: 1,
       max: 10,
       step: 1,
       disableSignInput: true,
       disableExponentialInput: true,
     },
     maxPathways: {
-      min: 0,
+      min: 1,
       max: 10,
       step: 1,
       disableSignInput: true,

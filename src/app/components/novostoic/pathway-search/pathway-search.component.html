@@ -383,8 +383,8 @@
                                     <span
                                         class="flex items-center justify-between my-2"
                                     >
-                                        <span class="text-sm">0</span>
-                                        <span class="text-sm">10</span>
+                                        <span class="text-sm">{{ request.pathwayParameterSettings.maxSteps.min }}</span>
+                                        <span class="text-sm">{{ request.pathwayParameterSettings.maxSteps.max }}</span>
                                     </span>
                                 </div>
                                 <div>
@@ -421,8 +421,8 @@
                                     <span
                                         class="flex items-center justify-between my-2"
                                     >
-                                        <span class="text-sm">0</span>
-                                        <span class="text-sm">10</span>
+                                        <span class="text-sm">{{ request.pathwayParameterSettings.maxPathways.min }}</span>
+                                        <span class="text-sm">{{ request.pathwayParameterSettings.maxPathways.max }}</span>
                                     </span>
                                 </div>
                             </div>

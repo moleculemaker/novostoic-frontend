@@ -103,8 +103,8 @@ export class ThermodynamicalFeasibilityRequest {
       && this.form.controls["reactions"].value[0].reactionKeggId === "C01745 + C00004 <=> N00001 + C00003 + C00001"
       && this.form.controls["reactions"].value[0].novelMolecules?.length === 1
       && this.form.controls["reactions"].value[0].novelMolecules?.[0].value === "InChI=1S/C14H12O/c15-14-8-4-7-13(11-14)10-9-12-5-2-1-3-6-12/h1-11,15H/b10-9+"
-      && this.form.controls["ph"].value === 7
-      && this.form.controls["ionicStrength"].value === 0.1;
+      && Number(this.form.controls["ph"].value) === 7
+      && Number(this.form.controls["ionicStrength"].value) === 0.1;
   }
 
   addReaction() {
@@ -182,10 +182,18 @@ export class ThermodynamicalFeasibilityRequest {
     this.clearAllInputHelper(this.form.controls["reactions"]);
   }
 
+  private parseNumericControlValue(rawValue: unknown, fallback: number): number {
+    if (rawValue === null || rawValue === undefined || rawValue === "") {
+      return fallback;
+    }
+    const parsed = Number(rawValue);
+    return Number.isFinite(parsed) ? parsed : fallback;
+  }
+
   toRequestBody() {
     const jobInfo = {
-      ph: this.form.controls["ph"].value || 7,
-      ionic_strength: this.form.controls["ionicStrength"].value || 0.3,
+      ph: this.parseNumericControlValue(this.form.controls["ph"].value, 7),
+      ionic_strength: this.parseNumericControlValue(this.form.controls["ionicStrength"].value, 0.3),
       reactions: this.form.controls["reactions"].value.map((reaction) => {
         let payload: any = {
           type: reaction.type,

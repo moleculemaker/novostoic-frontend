@@ -173,6 +173,10 @@
                     </div>
                     <input
                         pInputText
+                        type="number"
+                        [min]="0"
+                        [max]="14"
+                        step="any"
                         styleClass="w-full"
                         formControlName="ph"
                         [ngModel]="request.form.controls['ph'].value"
@@ -190,6 +194,10 @@
                     </div>
                     <input
                         pInputText
+                        type="number"
+                        [min]="0"
+                        [max]="0.5"
+                        step="0.01"
                         styleClass="w-full"
                         formControlName="ionicStrength"
                         [ngModel]="request.form.controls['ionicStrength'].value"
