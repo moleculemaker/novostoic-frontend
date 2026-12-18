@@ -32,8 +32,8 @@
         </div>
 
         <!-- Result -->
-        <ng-container *ngIf="!(isLoading$ | async) && !(noResults$ | async)">
-            <div *ngIf="(response$ | async) as response" class="flex flex-col gap-6 mt-8 grow">
+        <ng-container *ngIf="(response$ | async) as response">
+            <div *ngIf="!(isLoading$ | async) && !(noResults$ | async)" class="flex flex-col gap-6 mt-8 grow">
                 <hr>
                 <div class="flex items-center justify-between gap-4">
                     <div class="relative flex flex-col max-w-screen-md">

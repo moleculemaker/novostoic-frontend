@@ -5,15 +5,27 @@ describe('PathwaySearchRequest', () => {
 
   it('enforces whole-number bounds on maxSteps, maxPathways, and numEnzymeCandidates', () => {
     const req = new PathwaySearchRequest(fakeService);
+    req.form.controls['maxSteps'].setValue(0);
+    expect(req.form.controls['maxSteps'].invalid).toBeTrue();
     req.form.controls['maxSteps'].setValue(2.5 as any);
     expect(req.form.controls['maxSteps'].invalid).toBeTrue();
     req.form.controls['maxSteps'].setValue(11);
     expect(req.form.controls['maxSteps'].invalid).toBeTrue();
+    req.form.controls['maxSteps'].setValue(1);
+    expect(req.form.controls['maxSteps'].valid).toBeTrue();
 
+    req.form.controls['maxPathways'].setValue(0);
+    expect(req.form.controls['maxPathways'].invalid).toBeTrue();
     req.form.controls['maxPathways'].setValue(1.5 as any);
     expect(req.form.controls['maxPathways'].invalid).toBeTrue();
+    req.form.controls['maxPathways'].setValue(10);
+    expect(req.form.controls['maxPathways'].valid).toBeTrue();
 
+    req.form.controls['numEnzymeCandidates'].setValue(0);
+    expect(req.form.controls['numEnzymeCandidates'].valid).toBeTrue();
     req.form.controls['numEnzymeCandidates'].setValue(0.5 as any);
+    expect(req.form.controls['numEnzymeCandidates'].invalid).toBeTrue();
+    req.form.controls['numEnzymeCandidates'].setValue(11);
     expect(req.form.controls['numEnzymeCandidates'].invalid).toBeTrue();
   });
 

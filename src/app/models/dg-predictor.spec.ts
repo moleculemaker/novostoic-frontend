@@ -16,7 +16,7 @@ describe('ThermodynamicalFeasibilityRequest', () => {
     expect(typeof jobInfo.ionic_strength).toBe('number');
   });
 
-  it('preserves 0 and falls back to 0.1 for blank ionicStrength', () => {
+  it('preserves 0 and falls back to 7 / 0.1 for blank ph / ionicStrength', () => {
     const req = new ThermodynamicalFeasibilityRequest();
     req.form.controls['ph'].setValue('0' as any);
     req.form.controls['ionicStrength'].setValue(0);
@@ -25,9 +25,21 @@ describe('ThermodynamicalFeasibilityRequest', () => {
     expect(jobInfo.ph).toBe(0);
     expect(jobInfo.ionic_strength).toBe(0);
 
+    req.form.controls['ph'].setValue('   ' as any);
     req.form.controls['ionicStrength'].setValue('   ' as any);
     jobInfo = JSON.parse(req.toRequestBody().job_info);
+    expect(jobInfo.ph).toBe(7);
     expect(jobInfo.ionic_strength).toBe(0.1);
+  });
+
+  it('clears reaction fields while preserving reaction types on clearAllReactions()', () => {
+    const req = new ThermodynamicalFeasibilityRequest();
+    const rxn = req.form.controls['reactions'].at(0);
+    rxn.controls['reactionKeggId']?.setValue('C00001 <=> C00002');
+    req.clearAllReactions();
+
+    expect(rxn.controls['type'].value).toBe('keggId');
+    expect(rxn.controls['reactionKeggId']?.value).toBeNull();
   });
 
   it('enforces pH [0, 14] and ionicStrength [0, 0.5] bounds', () => {
