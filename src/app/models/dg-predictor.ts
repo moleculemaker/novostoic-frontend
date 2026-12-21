@@ -217,10 +217,11 @@ export class ThermodynamicalFeasibilityRequest {
         const payload: {
           type: string | null | undefined;
           reaction_keggid: string | null | undefined;
-          add_info?: Record<string, string>;
+          add_info: Record<string, string>;
         } = {
           type: reaction.type,
           reaction_keggid: reaction.reactionKeggId,
+          add_info: {},
         };
 
         if (reaction.containNovelMolecule) {

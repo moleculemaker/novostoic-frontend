@@ -84,6 +84,7 @@ describe('ThermodynamicalFeasibilityRequest', () => {
       {
         type: 'keggId',
         reaction_keggid: 'C00001 + C00002 <=> N00001',
+        add_info: {},
       },
     ]);
   });

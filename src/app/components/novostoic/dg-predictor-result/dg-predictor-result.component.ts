@@ -26,7 +26,7 @@ export class DgPredictorResultComponent extends JobResult {
   ];
 
   response$ = this.jobResultResponse$.pipe(
-    map((data) => data.map((d: any, i: number) => ({ 
+    map((data) => (data ?? []).map((d: any, i: number) => ({ 
       ...d, 
       id: i,
       reactants: Object.values(d.molecules)

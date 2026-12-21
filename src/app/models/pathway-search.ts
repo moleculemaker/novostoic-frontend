@@ -343,7 +343,6 @@ export class PathwaySearchRequest {
       Number(coProducts[1]?.amount) === 1 &&
       Number(this.form.controls["maxSteps"].value) === 3 &&
       Number(this.form.controls["maxPathways"].value) === 3 &&
-      this.form.controls["useEnzymeSelection"].value === false &&
       Number(this.form.controls["numEnzymeCandidates"].value) === 0;
   }
 

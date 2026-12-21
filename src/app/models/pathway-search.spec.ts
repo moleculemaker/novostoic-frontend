@@ -43,6 +43,10 @@ describe('PathwaySearchRequest', () => {
 
     const ex = PathwaySearchRequest.useExample(fakeService);
     expect(ex.isExampleUsed()).toBeTrue();
+
+    // Resetting the settings restores the example's own values, so it still matches.
+    ex.resetSetting();
+    expect(ex.isExampleUsed()).toBeTrue();
   });
 
   it('preserves matching amounts when sparse coReactants/coProducts are loaded', () => {

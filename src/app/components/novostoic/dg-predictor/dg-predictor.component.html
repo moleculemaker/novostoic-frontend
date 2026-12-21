@@ -125,11 +125,8 @@
                                             </div>
                                             <button 
                                                 type="button"
-                                                [disabled]="novelMoleculeInput.invalid"
                                                 (click)="request.removeNovelMolecule(subform, i)">
-                                                <i class="pi pi-times-circle text-[--text-color-secondary] !text-xl"
-                                                    [class.text-bluegray-100]="novelMoleculeInput.invalid"
-                                                ></i>
+                                                <i class="pi pi-times-circle text-[--text-color-secondary] !text-xl"></i>
                                             </button>
                                         </div>
                                         <small class="font-semibold text-orange-400" *ngIf="novelMoleculeInput.controls['moleculeExisted'].value">
