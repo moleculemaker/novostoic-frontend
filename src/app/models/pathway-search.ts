@@ -15,14 +15,14 @@ export class PathwaySearchRequest {
   coProducts: Array<Loadable<ChemicalAutoCompleteResponse>> = [];
   pathwayParameterSettings = {
     maxSteps: {
-      min: 0,
+      min: 1,
       max: 10,
       step: 1,
       disableSignInput: true,
       disableExponentialInput: true,
     },
     maxPathways: {
-      min: 0,
+      min: 1,
       max: 10,
       step: 1,
       disableSignInput: true,
@@ -91,20 +91,23 @@ export class PathwaySearchRequest {
       this.pathwayParameterSettings.coProduct.required
     )]),
     maxSteps: new FormControl(3, [
-      Validators.required, 
-      Validators.min(this.pathwayParameterSettings.maxSteps.min), 
+      Validators.required,
+      Validators.pattern(/^\d+$/),
+      Validators.min(this.pathwayParameterSettings.maxSteps.min),
       Validators.max(this.pathwayParameterSettings.maxSteps.max)]
     ),
     maxPathways: new FormControl(3, [
-      Validators.required, 
-      Validators.min(this.pathwayParameterSettings.maxPathways.min), 
+      Validators.required,
+      Validators.pattern(/^\d+$/),
+      Validators.min(this.pathwayParameterSettings.maxPathways.min),
       Validators.max(this.pathwayParameterSettings.maxPathways.max)
     ]),
     thermodynamicReactionsFilterMode: new FormControl("none"),
     useEnzymeSelection: new FormControl(true),
     numEnzymeCandidates: new FormControl(0, [
-      Validators.required, 
-      Validators.min(this.pathwayParameterSettings.numEnzymeCandidates.min), 
+      Validators.required,
+      Validators.pattern(/^\d+$/),
+      Validators.min(this.pathwayParameterSettings.numEnzymeCandidates.min),
       Validators.max(this.pathwayParameterSettings.numEnzymeCandidates.max)
     ]),
     agreeToSubscription: new FormControl(false),
@@ -217,7 +220,7 @@ export class PathwaySearchRequest {
     this.form.controls["maxSteps"].reset(3);
     this.form.controls["maxPathways"].reset(3);
     this.form.controls['thermodynamicReactionsFilterMode'].reset("none");
-    this.form.controls["useEnzymeSelection"].reset(false);
+    this.form.controls["useEnzymeSelection"].reset(true);
     this.form.controls["numEnzymeCandidates"].reset(0);
   }
 
@@ -322,20 +325,41 @@ export class PathwaySearchRequest {
   }
 
   isExampleUsed() {
-    return this.form.controls["primaryPrecursor"].value.molecule === "MNXM732866" &&
-      this.form.controls["primaryPrecursor"].value.amount === 1 &&
-      this.form.controls["targetMolecule"].value.molecule === "MNXM5188" &&
-      this.form.controls["targetMolecule"].value.amount === 1 &&
-      this.form.controls["coReactants"].value[0].molecule === "MNXM10" &&
-      this.form.controls["coReactants"].value[0].amount === 1 &&
-      this.form.controls["coProducts"].value[0].molecule === "MNXM8" &&
-      this.form.controls["coProducts"].value[0].amount === 1 &&
-      this.form.controls["coProducts"].value[1].molecule === "MNXM13" &&
-      this.form.controls["coProducts"].value[1].amount === 1 &&
-      this.form.controls["maxSteps"].value === 3 &&
-      this.form.controls["maxPathways"].value === 3 &&
-      this.form.controls["useEnzymeSelection"].value === false &&
-      this.form.controls["numEnzymeCandidates"].value === 0;
+    const primary = this.form.controls["primaryPrecursor"].value;
+    const target = this.form.controls["targetMolecule"].value;
+    const coReactants = this.form.controls["coReactants"].value;
+    const coProducts = this.form.controls["coProducts"].value;
+    return primary?.molecule === "MNXM732866" &&
+      Number(primary?.amount) === 1 &&
+      target?.molecule === "MNXM5188" &&
+      Number(target?.amount) === 1 &&
+      coReactants.length === 1 &&
+      coReactants[0]?.molecule === "MNXM10" &&
+      Number(coReactants[0]?.amount) === 1 &&
+      coProducts.length === 2 &&
+      coProducts[0]?.molecule === "MNXM8" &&
+      Number(coProducts[0]?.amount) === 1 &&
+      coProducts[1]?.molecule === "MNXM13" &&
+      Number(coProducts[1]?.amount) === 1 &&
+      Number(this.form.controls["maxSteps"].value) === 3 &&
+      Number(this.form.controls["maxPathways"].value) === 3 &&
+      Number(this.form.controls["numEnzymeCandidates"].value) === 0;
+  }
+
+  private mapLoadedStoichiometry(
+    items: Array<Loadable<ChemicalAutoCompleteResponse>>,
+    controlArray: FormArray<FormGroup<{ amount: FormControl<number | null>; molecule: FormControl<string | null> }>>,
+  ) {
+    return items
+      .map((item, i) => ({
+        item,
+        amount: controlArray.at(i)?.value.amount,
+      }))
+      .filter(({ item }) => item.status === 'loaded' && Boolean(item.data?.metanetx_id))
+      .map(({ item, amount }) => ({
+        amount: Number(amount),
+        molecule: item.data!.metanetx_id,
+      }));
   }
 
   toRequestBody() {
@@ -344,28 +368,24 @@ export class PathwaySearchRequest {
     }
     const jobInfo = {
       substrate: {
-        amount: this.form.controls["primaryPrecursor"].value.amount,
+        amount: Number(this.form.controls["primaryPrecursor"].value.amount),
         molecule: this.primaryPrecursor.data!.metanetx_id,
       },
       product: {
-        amount: this.form.controls["targetMolecule"].value.amount,
+        amount: Number(this.form.controls["targetMolecule"].value.amount),
         molecule: this.targetMolecule.data!.metanetx_id,
       },
-      max_steps: this.form.controls["maxSteps"].value,
-      iterations: this.form.controls["maxPathways"].value,
-      reactants: this.coReactants
-        .filter((c) => c.status === 'loaded')
-        .map((c, i) => ({
-          amount: this.form.controls["coReactants"].at(i)?.value.amount,
-          molecule: c.data!.metanetx_id,
-        })),
-      products: this.coProducts
-        .filter((c) => c.status === 'loaded')
-        .map((c, i) => ({
-          amount: this.form.controls["coProducts"].at(i)?.value.amount,
-          molecule: c.data!.metanetx_id,
-        })),
-      num_enzymes: this.form.controls["numEnzymeCandidates"].value,
+      max_steps: Number(this.form.controls["maxSteps"].value),
+      iterations: Number(this.form.controls["maxPathways"].value),
+      reactants: this.mapLoadedStoichiometry(
+        this.coReactants,
+        this.form.controls["coReactants"],
+      ),
+      products: this.mapLoadedStoichiometry(
+        this.coProducts,
+        this.form.controls["coProducts"],
+      ),
+      num_enzymes: Number(this.form.controls["numEnzymeCandidates"].value),
     };
     return {
       job_info: JSON.stringify(jobInfo),

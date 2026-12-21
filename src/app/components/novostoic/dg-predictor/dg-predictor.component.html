@@ -99,7 +99,7 @@
                                         <!-- TODO: add tooltip -->
                                         <i class="pi pi-info-circle text-[--surface-500]"></i>
                                     </h6>
-                                    <button (click)="request.addNovelMolecule(subform)">
+                                    <button type="button" (click)="request.addNovelMolecule(subform)">
                                         <i class="pi pi-plus-circle text-[--text-color-secondary] !text-xl"></i>
                                     </button>
                                 </div>
@@ -124,11 +124,9 @@
                                                 </div>
                                             </div>
                                             <button 
-                                                [disabled]="novelMoleculeInput.invalid"
+                                                type="button"
                                                 (click)="request.removeNovelMolecule(subform, i)">
-                                                <i class="pi pi-times-circle text-[--text-color-secondary] !text-xl"
-                                                    [class.text-bluegray-100]="novelMoleculeInput.invalid"
-                                                ></i>
+                                                <i class="pi pi-times-circle text-[--text-color-secondary] !text-xl"></i>
                                             </button>
                                         </div>
                                         <small class="font-semibold text-orange-400" *ngIf="novelMoleculeInput.controls['moleculeExisted'].value">
@@ -173,16 +171,22 @@
                     </div>
                     <input
                         pInputText
-                        styleClass="w-full"
+                        type="number"
+                        [min]="0"
+                        [max]="14"
+                        step="any"
+                        class="w-full"
                         formControlName="ph"
-                        [ngModel]="request.form.controls['ph'].value"
                     />
                     <p-slider
                         formControlName="ph"
-                        [ngModel]="request.form.controls['ph'].value"
                         [min]="0"
                         [max]="14"
                     ></p-slider>
+                    <small
+                        *ngIf="request.form.controls['ph'].invalid && request.form.controls['ph'].dirty"
+                        class="block mt-1 p-error"
+                    >pH must be between 0 and 14.</small>
                 </div>
                 <div class="flex flex-col w-1/4 mb-4">
                     <div class="flex justify-between my-2">
@@ -190,17 +194,23 @@
                     </div>
                     <input
                         pInputText
-                        styleClass="w-full"
+                        type="number"
+                        [min]="0"
+                        [max]="0.5"
+                        step="0.01"
+                        class="w-full"
                         formControlName="ionicStrength"
-                        [ngModel]="request.form.controls['ionicStrength'].value"
                     />
                     <p-slider
                         formControlName="ionicStrength"
-                        [ngModel]="request.form.controls['ionicStrength'].value"
                         [min]="0"
                         [max]="0.5"
                         [step]="0.01"
                     ></p-slider>
+                    <small
+                        *ngIf="request.form.controls['ionicStrength'].invalid && request.form.controls['ionicStrength'].dirty"
+                        class="block mt-1 p-error"
+                    >Ionic strength must be between 0 and 0.5 M.</small>
                 </div>
             </div>
         </p-panel>
